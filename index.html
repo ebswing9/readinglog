@@ -751,6 +751,55 @@ body.drawer-open .size input{width:84px}
 .q-col{flex:1 1 0;min-width:0}
 .quotes{max-width:none}
 .stats{max-width:none}
+/* ═════════ 수정 v11 ═════════ */
+.pin-boot #drawer,.pin-boot main,.pin-boot .top{transition:none!important}
+.d-empty{flex:1;display:grid;place-content:center;justify-items:center;gap:14px;padding-bottom:80px;text-align:center;color:var(--muted);font-size:14px;line-height:1.7}
+.d-empty svg{width:48px;height:48px;opacity:.55}
+.d-empty p{margin:0}
+
+/* 책장 꾸미기 */
+.dd.deco .dd-btn{width:34px;padding:0;justify-content:center}
+.dd.deco .dd-list{left:auto;right:0;min-width:250px;transform-origin:top right}
+.dd.deco li{gap:11px;justify-content:flex-start}
+.dd.deco .dd-list li svg{opacity:1;color:var(--ink2)}
+.dd.deco li .dt{flex:1}
+.sw{position:relative;flex:none;width:30px;height:18px;border-radius:99px;background:#E9E1D6;transition:background .2s}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.22);transition:transform .22s var(--ease)}
+.sw.on{background:var(--accent)}
+.sw.on::after{transform:translateX(12px)}
+
+/* 조명: 밤 분위기의 책장 + 선반마다 따뜻한 LED */
+.shelf.wall{transition:box-shadow .6s}
+.shelf.wall.lit{background:repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 1px,transparent 1px 9px,rgba(255,255,255,.04) 9px 10px,transparent 10px 23px),linear-gradient(90deg,#6E5640 0,#7F644B 12%,#826850 50%,#7A5F47 88%,#664E39 100%);box-shadow:inset 0 2px 0 rgba(255,235,200,.25),inset 0 -3px 0 rgba(30,18,8,.4),0 0 90px 6px rgba(255,200,120,.2),0 34px 36px -26px rgba(40,25,10,.7)}
+.shelf.wall.lit::before{background:linear-gradient(180deg,#8E7156 0,#7A5F47 55%,#614A35 100%);box-shadow:inset 0 2px 0 rgba(255,235,200,.3),inset 0 -2px 0 rgba(30,18,8,.4),0 10px 26px -2px rgba(255,205,130,.55)}
+.shelf.wall.lit::after{background:linear-gradient(180deg,#6B523C 0,#573F2C 100%)}
+.wall.lit .case-in{background-color:#43352A;background-image:radial-gradient(ellipse 70% 100% at 50% 0,rgba(255,214,150,.20),transparent 75%),repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 1px,transparent 1px 41px,rgba(255,255,255,.03) 41px 42px,transparent 42px 83px);box-shadow:inset 0 0 0 1px rgba(20,10,0,.5),inset 14px 0 18px -12px rgba(0,0,0,.6),inset -14px 0 18px -12px rgba(0,0,0,.6)}
+.wall.lit .books,.wall.lit.cm .books{background:linear-gradient(180deg,rgba(255,224,160,.40) 0,rgba(255,224,160,.12) 40%,rgba(255,224,160,0) 78%)}
+.wall.lit .books::after{content:"";position:absolute;left:12px;right:12px;top:0;height:3px;border-radius:3px;background:#FFF1CC;box-shadow:0 0 14px 5px rgba(255,214,140,.65);z-index:-1}
+.wall.lit .plank{background:linear-gradient(180deg,#D1B488 0,#B99B6F 11px,#6B523A 11px,#58412D 100%);box-shadow:inset 0 1px 0 rgba(255,240,205,.5),inset 0 -1px 0 rgba(20,10,0,.5),0 12px 16px -6px rgba(0,0,0,.55)}
+.wall.lit .plank::before{opacity:.6}
+.wall.lit .spine{box-shadow:3px 2px 10px rgba(0,0,0,.5)}
+
+/* 책을 누르면 뽑혀 나오는 표지 */
+.po-layer{position:fixed;z-index:55;left:0;top:0;bottom:0;right:0;perspective:1600px;cursor:zoom-out}
+@media (min-width:1100px){body.drawer-open .po-layer{right:var(--drawer)}}
+.po-bg{position:absolute;inset:0;background:rgba(44,30,22,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0}
+.po{position:absolute;transform-style:preserve-3d}
+.po-f{position:absolute;inset:0;overflow:hidden;border-radius:3px 6px 6px 3px;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 30px 60px -12px rgba(0,0,0,.55)}
+.po-front{transform:rotateY(180deg);background:#fff}
+.po-front img{display:block;width:100%;height:100%;object-fit:cover}
+.po-front::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.14) 3%,rgba(0,0,0,.06) 6.5%,transparent 15%,transparent 92%,rgba(0,0,0,.1))}
+.po-ct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:8% 10% 8% 12%;text-align:center;font-family:var(--serif)}
+.po-ct b{font-size:clamp(16px,2.4vw,24px);line-height:1.35;word-break:keep-all}
+.po-ct i{font-style:normal;font-size:13px;opacity:.8}
+.po-cap{position:absolute;left:0;right:0;text-align:center;color:#fff;opacity:0;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+.po-cap b{display:block;font:700 18px var(--serif)}
+.po-cap span{display:block;margin-top:4px;font-size:13px;opacity:.85}
+
+/* 책 높이 입력 */
+.hm{display:inline-flex;align-items:center;gap:8px}
+.hm input{width:80px;height:32px;padding:0 10px;border:1px solid var(--line-d);border-radius:10px;background:#FFFBF7;text-align:center;font-size:13px}
+.ls-u{font-size:12.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -775,6 +824,7 @@ body.drawer-open .size input{width:84px}
       <button data-act="linkall">표지·책등 일괄 연결</button>
       <button data-act="refresh">서버에서 다시 불러오기</button>
       <button data-act="autosave" id="m-auto">자동 저장: 켜짐</button>
+      <button data-act="pin" id="m-pin">책 정보 패널 고정: 켜짐</button>
       <hr>
       <button data-act="conn">연결 설정</button>
     </div>
@@ -906,7 +956,7 @@ const state = {
   books: [], settings: {},
   view: 'shelf', status: 'all', year: 'all', q: '',
   sort: store.get(LS.sort, 'end:asc'),
-  scale: store.get(LS.scale, 1.5), shelfMode: store.get('readlog.shelfMode', 'spine'), leanSeed: String(store.get('readlog.leanSeed', '0')), mSel: null, qSort: store.get('readlog.qSort', 'date'), qDir: store.get('readlog.qDir', 'desc'), qSeed: Math.random(),
+  scale: store.get(LS.scale, 1.5), shelfMode: store.get('readlog.shelfMode', 'spine'), leanSeed: String(store.get('readlog.leanSeed', '0')), pin: store.get('readlog.pin', true), light: store.get('readlog.light', false), readCover: store.get('readlog.readCover', true), mSel: null, qSort: store.get('readlog.qSort', 'date'), qDir: store.get('readlog.qDir', 'desc'), qSeed: Math.random(),
   statsYear: String(new Date().getFullYear()),
   selected: null, draft: null, dirty: false, lastEdit: 0, conflict: false, anim: true,
   autosave: store.get('readlog.autosave', true), net: { w: 0, r: 0 }, sync: { last: Date.now(), err: '' },
@@ -1089,7 +1139,7 @@ function geom(b, forceSpine = false) {
     return { H: Hc, W: Math.round(Hc * 0.7), mode: b.cover ? 'cover' : 'ctext' };
   }
   const H = Math.round(hMm * s);
-  if (b.faceOut && b.cover) return { H, W: Math.round(H * 0.68), mode: 'cover' };
+  if ((b.faceOut || (state.readCover && b.status === '읽는 중')) && b.cover) return { H, W: Math.round(H * 0.68), mode: 'cover' };
   const img = spineUrl(b);
   if (img && !(state.badSpine.has(b.id) && !b.ownSpine)) {
     // 두께는 쪽수(또는 YES24가 준 실제 두께)를 기준으로 정해요. 쪽수 정보가 없으면 사진 비율을 써요.
@@ -1164,6 +1214,12 @@ function toggleDD(dd) {
   if (open) dd.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' });
 }
 function onDD(id, v) {
+  if (id === 'deco') {
+    if (v === 'light') { state.light = !state.light; store.set('readlog.light', state.light); $('.shelf')?.classList.toggle('lit', state.light); }
+    else if (v === 'cover') { state.readCover = !state.readCover; store.set('readlog.readCover', state.readCover); renderShelf(); }
+    else if (v === 'shuffle') { state.leanSeed = String(Math.random()).slice(2, 8); store.set('readlog.leanSeed', state.leanSeed); renderShelf(); }
+    syncDeco(); return;
+  }
   if (id === 'year') { state.year = v; renderAll(); }
   else if (id === 'sort') { state.sort = v; store.set(LS.sort, v); renderAll(); }
   else if (id === 'qsort') { state.qSort = v; state.qDir = Q_DIR_DEFAULT[v] || state.qDir; if (v === 'random') state.qSeed = Math.random(); store.set('readlog.qSort', v); store.set('readlog.qDir', state.qDir); renderAll(); }
@@ -1192,6 +1248,69 @@ const ICON_PLUS = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" st
 const ICON_X = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg>';
 const ICON_TRASH = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M4 4.5l.6 8a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9l.6-8M6.5 7v4M9.5 7v4"/></svg>';
 const ICON_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+
+/* ════════════════ 책장 꾸미기 ════════════════ */
+function decoHTML() {
+  const ico = d => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const LAMP = '<path d="M6.2 12.4h3.6M6.7 14h2.6M8 2a4.2 4.2 0 0 0-2.4 7.6c.4.4.6.9.6 1.4h3.6c0-.5.2-1 .6-1.4A4.2 4.2 0 0 0 8 2z"/>';
+  const FACE = '<rect x="3.5" y="2" width="9" height="12" rx="1.4"/><path d="M6.2 2v12"/>';
+  const DICE = '<rect x="2" y="2" width="12" height="12" rx="3.2"/><circle cx="5.5" cy="5.5" r=".8" fill="currentColor" stroke="none"/><circle cx="10.5" cy="10.5" r=".8" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r=".8" fill="currentColor" stroke="none"/>';
+  const sw = on => `<i class="sw${on ? ' on' : ''}" aria-hidden="true"></i>`;
+  const row = (v, icon, label, on) => `<li role="menuitemcheckbox" data-v="${v}" aria-checked="${on}">${ico(icon)}<span class="dt">${label}</span>${sw(on)}</li>`;
+  const canShuffle = state.status === 'all' && state.shelfMode !== 'cover';
+  return `<div class="dd deco" data-dd="deco"><button type="button" class="dd-btn ico-btn" aria-haspopup="true" aria-expanded="false" aria-label="책장 꾸미기" title="책장 꾸미기">${ico('<path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6"/><circle cx="10" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/>')}</button>` +
+    `<ul class="dd-list" role="menu" hidden>${row('light', LAMP, '조명 켜기', state.light)}${row('cover', FACE, '읽는 중인 책은 표지로', state.readCover)}${canShuffle ? `<li role="menuitem" data-v="shuffle">${ico(DICE)}<span class="dt">기울기·쌓기 배치 섞기</span></li>` : ''}</ul></div>`;
+}
+function syncDeco() {
+  $$('.dd.deco li[data-v]').forEach(li => {
+    const on = li.dataset.v === 'light' ? state.light : li.dataset.v === 'cover' ? state.readCover : null;
+    if (on !== null) { li.setAttribute('aria-checked', String(on)); li.querySelector('.sw')?.classList.toggle('on', on); }
+  });
+}
+
+/* ════════════════ 책을 누르면 뽑혀 나와 표지를 보여줘요 ════════════════ */
+let pull = null;
+function closePull(instant) {
+  if (!pull) return false;
+  const p = pull; pull = null;
+  const done = () => { p.layer.remove(); const cur = p.sp.isConnected ? p.sp : $(`.spine[data-id="${CSS.escape(p.id)}"]`); if (cur) cur.style.visibility = ''; };
+  if (instant) { done(); return true; }
+  p.layer.style.pointerEvents = 'none';
+  p.anim.reverse(); p.anim.onfinish = done;
+  p.bg.animate({ opacity: [1, 0] }, { duration: 380, fill: 'forwards' }); p.cap.animate({ opacity: [1, 0] }, { duration: 160, fill: 'forwards' });
+  return true;
+}
+function pullOut(sp, r) {
+  if (!sp || sp.classList.contains('flat') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const b = bookById(sp.dataset.id); if (!b) return;
+  closePull(true);
+  const w = sp.offsetWidth, h = sp.offsetHeight, isCover = sp.classList.contains('cover') || sp.classList.contains('ctext');
+  const bg = bgFor(b);
+  const face = b.cover ? `<img src="${esc(b.cover)}" alt="" referrerpolicy="no-referrer" draggable="false">` : `<div class="po-ct" style="background:${bg};color:${inkFor(bg)}"><b>${esc(b.title)}</b><i>${esc(b.author)}</i></div>`;
+  const layer = document.createElement('div'); layer.className = 'po-layer';
+  layer.innerHTML = `<div class="po-bg"></div><div class="po"><div class="po-f po-front">${face}</div><div class="po-f po-back"></div></div><div class="po-cap"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div>`;
+  const sf = sp.cloneNode(true); sf.removeAttribute('data-id'); sf.removeAttribute('title'); sf.className = sf.className.replace(/\b(lean|sel)\b/g, '').trim();
+  sf.style.cssText = sp.style.cssText + ';position:absolute;inset:0;width:100%;height:100%;margin:0;transform:none;animation:none;filter:none;';
+  $('.po-back', layer).appendChild(sf);
+  document.body.appendChild(layer);
+  const lr = layer.getBoundingClientRect(), po = $('.po', layer), bgEl = $('.po-bg', layer), cap = $('.po-cap', layer);
+  const ch = Math.round(Math.min(lr.height * 0.66, 480)), cw = Math.round(ch * 0.68);
+  const tx = Math.round((lr.width - cw) / 2), ty = Math.max(70, Math.round((lr.height - ch) / 2 - 24));
+  const sx = r.left + r.width / 2 - lr.left - w / 2, sy = r.top + r.height / 2 - lr.top - h / 2;
+  const rot0 = isCover ? 'rotateY(180deg)' : 'rotateY(0deg)';
+  const from = { left: sx + 'px', top: sy + 'px', width: w + 'px', height: h + 'px' };
+  const anim = po.animate([
+    { ...from, transform: 'translateZ(0) ' + rot0 },
+    { ...from, transform: 'translateZ(140px) ' + rot0, offset: 0.28 },
+    { left: tx + 'px', top: ty + 'px', width: cw + 'px', height: ch + 'px', transform: 'translateZ(0) rotateY(180deg)' }
+  ], { duration: 850, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' });
+  bgEl.animate({ opacity: [0, 1] }, { duration: 450, fill: 'forwards' });
+  cap.style.top = (ty + ch + 18) + 'px';
+  cap.animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: 400, delay: 520, fill: 'both' });
+  sp.style.visibility = 'hidden';
+  layer.addEventListener('click', () => closePull());
+  pull = { layer, sp, id: sp.dataset.id, anim, bg: bgEl, cap };
+}
 
 /* ════════════════ 문장 정렬 ════════════════ */
 const Q_SORTS = [['date', '읽은 날짜순'], ['title', '책 제목순'], ['author', '작가순'], ['rating', '평점순'], ['length', '글자수순']];
@@ -1285,8 +1404,8 @@ function renderToolbar() {
   const sortSel = ddHTML('sort', SORT_OPTIONS, state.sort, '열 기준 정렬');
   const mode = state.view === 'shelf' ? `<div class="mode-t" role="group" aria-label="책장 보기 방식"><button type="button" data-shelfmode="spine" aria-pressed="${state.shelfMode !== 'cover'}"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><rect x="1.5" y="3" width="3" height="9" rx=".8"/><rect x="5.5" y="1.5" width="3" height="10.5" rx=".8"/><rect x="9.5" y="3.5" width="3" height="8.5" rx=".8" transform="rotate(8 11 12)"/></svg>책등</button><button type="button" data-shelfmode="cover" aria-pressed="${state.shelfMode === 'cover'}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="1.5" width="9" height="11" rx="1.3"/><path d="M5 1.5v11" opacity=".6"/></svg>표지</button></div>` : '';
   const size = state.view === 'shelf' ? `<label class="size">책 크기<input id="rng-size" type="range" min="0.9" max="2" step="0.05" value="${state.scale}"></label>` : '';
-  const shuffle = state.view === 'shelf' && state.status === 'all' && state.shelfMode !== 'cover' ? `<button type="button" class="btn tb-btn dice ico" data-shuffle aria-label="배치 섞기" title="읽는 중인 책의 기울기와 쌓은 책 모양을 새로 섞어요"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="3.2"/><circle cx="5.5" cy="5.5" r=".9" fill="currentColor" stroke="none"/><circle cx="10.5" cy="10.5" r=".9" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r=".9" fill="currentColor" stroke="none"/></svg></button>` : '';
-  tb.innerHTML = `<div class="chips">${chips}</div><span class="sp"></span>${yearSel}${sortSel}${mode}${shuffle}${size}`;
+  const deco = state.view === 'shelf' ? decoHTML() : '';
+  tb.innerHTML = `<div class="chips">${chips}</div><span class="sp"></span>${yearSel}${sortSel}${mode}${deco}${size}`;
 }
 function banner(msg, err = false, action = '') {
   const b = $('#banner');
@@ -1357,9 +1476,13 @@ function renderShelf() {
   if (cur.length) rows.push({ items: cur, w });
   const anim = state.anim; state.anim = false;
   let idx = 0;
-  host.innerHTML = `<div class="shelf wall${cm ? ' cm' : ''}${anim ? ' anim' : ''}"><div class="case-in">` + rows.map(r => {
+  host.innerHTML = `<div class="shelf wall${cm ? ' cm' : ''}${anim ? ' anim' : ''}${state.light ? ' lit' : ''}"><div class="case-in">` + rows.map((r, ri) => {
     const mh = Math.max(Math.round(med * 1.1), ...r.items.map(x => x.H));
-    return `<section class="row"><div class="books" style="height:${mh + 40}px">${r.items.map(en => en.pile
+    // 줄에 남는 오른쪽 여백을 책 사이사이에 고르게 나눠요(마지막 줄은 거의 찬 경우에만).
+    const nI = r.items.length, left = avail - (r.w - gap);
+    let extra = nI > 1 ? left / (nI - 1) : 0;
+    extra = Math.max(0, ri === rows.length - 1 ? (extra < 10 ? extra : 0) : Math.min(extra, 22));
+    return `<section class="row"><div class="books" style="height:${mh + 40}px;gap:${(gap + extra).toFixed(1)}px">${r.items.map(en => en.pile
       ? `<div class="pile" style="width:${en.W}px;margin-left:${en.ml}px;margin-right:${en.mr}px">${en.pile.map((b, k) => flatHTML(b, en.fgs[k], idx++)).join('')}</div>`
       : spineHTML(en.b, en.g, { lean: leanOk, i: idx++ })).join('')}</div><div class="plank"></div></section>`;
   }).join('') + '</div></div>';
@@ -1535,6 +1658,7 @@ function renderStats() {
 
 /* ════════════════ 전체 그리기 ════════════════ */
 function renderAll() {
+  closePull(true);
   document.body.classList.toggle('v-stats', state.view === 'stats'); document.body.classList.toggle('v-quotes', state.view === 'quotes');
   renderTabs(); renderToolbar();
   if (state.view === 'shelf') renderShelf();
@@ -1560,7 +1684,12 @@ function dpField(f, label, v) {
 }
 function renderDrawer() {
   const d = state.draft, dr = $('#drawer');
-  if (!d) { dr.innerHTML = ''; return; }
+  if (!d) {
+    dr.innerHTML = state.pin && wideOK()
+      ? `<div class="d-top"><span class="sp"></span><button type="button" class="d-x" data-d="unpin" aria-label="패널 숨기기" title="패널 숨기기">${ICON_X}</button></div><div class="d-empty"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="10" width="8" height="30" rx="1.6"/><rect x="19" y="14" width="8" height="26" rx="1.6"/><rect x="31" y="9" width="8" height="30" rx="1.6" transform="rotate(14 35 39)"/></svg><p>책을 선택하면<br>여기에 정보가 나와요</p></div>`
+      : '';
+    return;
+  }
   const scrollTop = $('.d-body', dr)?.scrollTop || 0;
   const days = daysOf(d);
   const g = { ...geom(d, true) }; const pvScale = 170 / g.H; g.H = 170; g.W = Math.max(13, Math.round(g.W * pvScale));
@@ -1611,17 +1740,27 @@ function renderDrawer() {
         </div></div>
       <div class="lean-set"><span class="ls-l">기울기</span><div class="mode-t" role="group" aria-label="기울기">${[['', '자동'], ['L', '왼쪽'], ['R', '오른쪽'], ['U', '세움']].map(([v, l]) => `<button type="button" data-lean-dir="${v}" aria-pressed="${(leanSet(d)?.dir || '') === v}">${l}</button>`).join('')}</div>
         ${['L', 'R'].includes(leanSet(d)?.dir) ? `<span class="ls-r"><input type="range" min="1" max="20" step="1" value="${leanSet(d).deg || Math.round(autoLean(d).deg)}" data-lean-deg aria-label="기울기 각도"><b class="ls-v">${leanSet(d).deg || Math.round(autoLean(d).deg)}°</b></span>` : ''}
-        <p class="ls-n">읽는 중인 책에만, 책장 "전체" 보기(책등)에서 적용돼요</p></div></details>
+        <label class="hm"><span class="ls-l">높이</span><input type="number" min="100" max="400" step="1" data-f="heightMm" value="${d.heightMm || ''}" placeholder="자동" aria-label="책 높이(mm)"><span class="ls-u">mm</span></label>
+        <p class="ls-n">기울기는 읽는 중인 책에만, 책장 "전체" 보기(책등)에서 적용돼요. 시리즈 높이를 맞추고 싶으면 같은 높이를 입력하세요.</p></div></details>
   </div>
   `;
   $('.d-body', dr).scrollTop = scrollTop;
 }
+const wideOK = () => matchMedia('(min-width:1100px)').matches;
+/** 패널은 선택한 책이 있거나, 고정(기본값)이고 화면이 넓을 때 열려 있어요. */
+function applyDrawerLayout() {
+  const open = !!state.selected || (state.pin && wideOK());
+  document.body.classList.toggle('drawer-open', open);
+  $('#drawer').setAttribute('aria-hidden', String(!open));
+}
+function updatePinMenu() { const m = $('#m-pin'); if (m) m.textContent = '책 정보 패널 고정: ' + (state.pin ? '켜짐' : '꺼짐'); }
+function setPin(v) { state.pin = v; store.set('readlog.pin', v); applyDrawerLayout(); if (!state.selected) renderDrawer(); updatePinMenu(); toast(v ? '책 정보 패널을 고정했어요' : '책 정보 패널을 숨겼어요. 책을 누르면 열려요.'); }
 function openBook(id) {
   const b = bookById(id); if (!b) return;
   if (state.dirty && state.selected !== id && !confirm('저장하지 않은 변경이 있어요. 버리고 다른 책을 열까요?')) return;
   const trEl = $(`tr[data-id="${CSS.escape(id)}"]`), prevTop = trEl ? trEl.getBoundingClientRect().top : null;
   state.selected = id; state.draft = JSON.parse(JSON.stringify(b)); state.dirty = false; state.conflict = false; state.lookOpen = false; closeDP(); renderSync();
-  document.body.classList.add('drawer-open'); $('#drawer').setAttribute('aria-hidden', 'false');
+  applyDrawerLayout();
   renderDrawer(); markSelected();
   setTimeout(() => revealSelected(prevTop), 280);
 }
@@ -1629,7 +1768,7 @@ function closeDrawer(force = false) {
   closeDP();
   if (!force && state.dirty && !confirm('저장하지 않은 변경이 있어요. 닫을까요?')) return false;
   state.selected = null; state.draft = null; state.dirty = false; state.conflict = false; renderSync();
-  document.body.classList.remove('drawer-open'); $('#drawer').setAttribute('aria-hidden', 'true');
+  applyDrawerLayout(); renderDrawer();
   markSelected(); return true;
 }
 function markSelected() {
@@ -1755,7 +1894,7 @@ function drawerInput(e) {
   const d = state.draft, t = e.target; if (!d) return;
   if (t.dataset.f) {
     const f = t.dataset.f;
-    d[f] = (f === 'pages') ? toNum(t.value) : t.value;
+    d[f] = (f === 'pages' || f === 'heightMm') ? toNum(t.value) : t.value;
     if (f === 'endDate' || f === 'startDate') {
       if (f === 'endDate' && t.value && d.status !== '완독') d.status = '완독';
       renderDrawer(); setDirty(); return;
@@ -1788,6 +1927,7 @@ function setRatingFromEvent(e) {
   state.draft.rating = v; setDirty(); renderDrawer(); $('#rating')?.focus();
 }
 async function drawerClick(e) {
+  if (e.target.closest('[data-d="unpin"]')) return setPin(false);          // 책을 안 열었을 때도 동작해야 해요
   const d = state.draft, t = e.target.closest('button, #rating'); if (!d || !t) return;
   if (t.id === 'rating') return setRatingFromEvent(e);
   if (t.dataset.dp) return toggleDP(t);
@@ -1803,6 +1943,7 @@ async function drawerClick(e) {
     case 'delete': return deleteDraft();
     case 'addq': return addQuote();
     case 'editreview': return editReview();
+    case 'unpin': return setPin(false);
     case 'facing': d.faceOut = !d.faceOut; setDirty(); return renderDrawer();
     case 'uploadspine': return $('#spine-file').click();
     case 'rmspine': return removeOwnSpine();
@@ -2278,7 +2419,7 @@ function bind() {
     const a = e.target.closest('[data-act]'); if (!a) return;
     menu.hidden = true;
     ({ add: () => openAdd(), import: () => { importBooks = []; $('#imp-prev').innerHTML = ''; $('#imp-file').value = ''; $('#imp-go').disabled = true; $('#imp-go').textContent = '가져오기'; $('#imp-hint').textContent = ''; $('#dlg-import').showModal(); },
-      export: exportCsv, autosave: toggleAuto, linkall: openLinkAll, refresh: () => refresh(), conn: openConn, goal: setGoal }[a.dataset.act] || (() => { }))();
+      export: exportCsv, autosave: toggleAuto, linkall: openLinkAll, refresh: () => refresh(), conn: openConn, goal: setGoal, pin: () => setPin(!state.pin) }[a.dataset.act] || (() => { }))();
   });
 
   // 도구줄
@@ -2300,7 +2441,7 @@ function bind() {
   view.addEventListener('click', e => {
     const pc = e.target.closest('.pcol[data-i]'); if (pc) return selectMonth(+pc.dataset.i);
     const mb = e.target.closest('.mb[data-id]'); if (mb) return openBook(mb.dataset.id);
-    const sp = e.target.closest('.spine'); if (sp) return openBook(sp.dataset.id);
+    const sp = e.target.closest('.spine'); if (sp) { const r0 = sp.getBoundingClientRect(); openBook(sp.dataset.id); if (state.view === 'shelf' && state.selected === sp.dataset.id) pullOut(sp, r0); return; }
     const tr = e.target.closest('tbody tr'); if (tr) return openBook(tr.dataset.id);
     const th = e.target.closest('th[data-sort]');
     if (th) { const [k, d] = state.sort.split(':'); state.sort = th.dataset.sort + ':' + (k === th.dataset.sort && d === 'asc' ? 'desc' : 'asc'); store.set(LS.sort, state.sort); renderAll(); }
@@ -2332,11 +2473,15 @@ function bind() {
   $('#link-go').onclick = runLinkAll; $('#link-redo').addEventListener('change', refreshLinkHint);
   $('#dlg-link').addEventListener('close', () => { $('#link-go').onclick = runLinkAll; });
 
+  window.addEventListener('resize', debounce(() => { applyDrawerLayout(); if (!state.selected) renderDrawer(); }, 120));
+
   // 쓰기 팝업
   $('#w-ok').onclick = writeOk; $('#w-more').onclick = writeMore;
   $('#w-del').onclick = () => { if (!confirm('이 문장을 삭제할까요?')) return; const c = writeCtx; writeCtx = null; $('#dlg-write').close(); c?.onDelete?.(); };
   $('#dlg-write').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); writeOk(); } });
   $('#dlg-write').addEventListener('close', () => { writeCtx = null; });
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pull) { e.stopImmediatePropagation(); closePull(); } }, true);
 
   // 드롭다운
   document.addEventListener('click', e => {
@@ -2365,6 +2510,8 @@ async function setGoal() {
 /* ════════════════ 시작 ════════════════ */
 (function init() {
   bind();
+  document.body.classList.add('pin-boot'); applyDrawerLayout(); renderDrawer(); updatePinMenu();
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('pin-boot')));
   if (!state.conn && new URLSearchParams(location.search).has('demo')) { state.conn = { demo: true }; store.set(LS.conn, state.conn); }
   if (!state.conn) { renderAll(); openConn(); return; }
   const c = store.get(LS.cache, null);

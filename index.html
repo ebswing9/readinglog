@@ -822,6 +822,28 @@ body.drawer-open .size input{width:84px}
 .ser-row .i b{display:block;font-size:13.5px;font-weight:600;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ser-row .i span{display:block;margin-top:2px;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm-warn{flex-basis:100%;font-size:12px;line-height:1.5;color:var(--danger)}
+.spine .vn{display:none!important}
+.hm-raw{flex-basis:100%;font-size:12px;line-height:1.5;color:var(--muted)}
+/* ═════════ 수정 v17: 감상·문장 창 ═════════ */
+.jopen{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:15px 40px 15px 18px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.7);text-align:left;transition:border-color .2s,background .2s}
+.jopen:hover{border-color:var(--accent);background:#fff}
+.jo-t{font-size:14px;font-weight:700;color:var(--ink)}
+.jo-s{font-size:12.5px;color:var(--muted)}
+.jo-c{position:absolute;right:16px;top:50%;margin-top:-7px;color:var(--muted)}
+.bw-card{position:absolute;inset:0;margin:auto;width:min(960px,calc(100% - 64px));height:min(640px,calc(100% - 64px));display:grid;grid-template-columns:210px minmax(0,1fr);gap:0 36px;align-items:start;padding:34px 36px;background:#FFFBF7;border-radius:28px;box-shadow:0 40px 90px -20px rgba(40,25,15,.55);cursor:default;opacity:0}
+.bw-cover{width:210px;height:309px;position:relative}
+.bw-static{position:absolute;inset:0;overflow:hidden;border-radius:3px 6px 6px 3px;box-shadow:0 26px 50px -14px rgba(0,0,0,.5)}
+.bw-static img{display:block;width:100%;height:100%;object-fit:cover}
+.bw-static::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.14) 3%,rgba(0,0,0,.06) 6.5%,transparent 15%,transparent 92%,rgba(0,0,0,.1))}
+.bw-main{min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;padding-right:4px}
+.bw-t{margin:0;font:700 24px/1.3 var(--serif);color:var(--ink)}
+.bw-a{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.bw-main .j-sec:first-of-type{margin-top:26px}
+.bw-x{position:absolute;right:16px;top:16px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(196,160,152,.16);color:var(--ink2);display:grid;place-items:center;transition:background .2s}
+.bw-x:hover{background:rgba(196,160,152,.3)}
+.bw-x svg{width:13px;height:13px}
+.po{pointer-events:none}
+@media (max-width:820px){.bw-card{grid-template-columns:1fr;padding:26px 22px}.bw-cover{display:none}}
 </style>
 </head>
 <body>
@@ -975,7 +997,7 @@ const LS = { conn: 'readlog.conn', cache: 'readlog.cache', scale: 'readlog.scale
 
 /* 웹앱 주소는 index.html과 같은 폴더의 config.js에서 읽어요. (config.js가 없거나 비어 있으면 화면에서 직접 입력해요)
    접근 암호는 파일에 넣지 마세요. 브라우저마다 한 번씩만 입력해요. */
-const APP_VERSION = '2026-12-06 · v15 높이 입력 안내';
+const APP_VERSION = '2026-12-06 · v18 높이·두께 자동 보정';
 const PRESET_URL = String((window.READLOG_CONFIG && window.READLOG_CONFIG.url) || '').trim();
 const STATUSES = ['읽을 책', '읽는 중', '완독', '중단'];
 const SPINE_MIN_RATIO = 3.5;   // 책등 사진은 세로가 가로의 3.5배 이상으로 길어요 (없을 때 오는 '이미지 준비중' 그림은 이보다 훨씬 뚱뚱해요)
@@ -992,7 +1014,7 @@ const state = {
   books: [], settings: {},
   view: 'shelf', status: 'all', year: 'all', q: '',
   sort: store.get(LS.sort, 'end:asc'),
-  scale: store.get(LS.scale, 1.5), shelfMode: store.get('readlog.shelfMode', 'spine'), leanSeed: String(store.get('readlog.leanSeed', '0')), pin: store.get('readlog.pin', true), light: store.get('readlog.light', false), readCover: store.get('readlog.readCover', true), mSel: null, qSort: store.get('readlog.qSort', 'date'), qDir: store.get('readlog.qDir', 'desc'), qSeed: Math.random(),
+  scale: store.get(LS.scale, 1.5), shelfMode: store.get('readlog.shelfMode', 'spine'), leanSeed: String(store.get('readlog.leanSeed', '0')), pin: store.get('readlog.pin', true), justify: store.get('readlog.justify', true), light: store.get('readlog.light', false), readCover: store.get('readlog.readCover', true), mSel: null, qSort: store.get('readlog.qSort', 'date'), qDir: store.get('readlog.qDir', 'desc'), qSeed: Math.random(),
   statsYear: String(new Date().getFullYear()),
   selected: null, draft: null, dirty: false, lastEdit: 0, conflict: false, anim: true,
   autosave: store.get('readlog.autosave', true), net: { w: 0, r: 0 }, sync: { last: Date.now(), err: '' },
@@ -1046,7 +1068,7 @@ function normBook(b) {
     status: STATUSES.includes(b.status) ? b.status : '읽을 책',
     pages: toNum(b.pages), publisher: ts(b.publisher), pubDate: ts(b.pubDate), isbn: ts(b.isbn), goodsNo: ts(b.goodsNo),
     cover: ts(b.cover), spine: ts(b.spine), spineAspect: toNum(b.spineAspect), color: ts(b.color),
-    heightMm: toNum(b.heightMm), thicknessMm: toNum(b.thicknessMm), ownSpine: ts(b.ownSpine),
+    heightMm: fixDims(b.heightMm, b.thicknessMm).h || '', thicknessMm: fixDims(b.heightMm, b.thicknessMm).t || '', ownSpine: ts(b.ownSpine),
     faceOut: b.faceOut === true || b.faceOut === 1 || b.faceOut === '1' || b.faceOut === 'TRUE' || b.faceOut === 'true',
     lean: ts(b.lean), series: ts(b.series), quotes: parseQuotes(b.quotes), memo: ts(b.memo), created: ts(b.created), updated: ts(b.updated)
   };
@@ -1163,13 +1185,25 @@ async function enrich(item) {
 }
 
 /* ════════════════ 책 모양(크기) 계산 ════════════════ */
+/** 서점이 보내준 높이·두께는 칸이 뒤바뀌어 오는 일이 있어서(높이 칸에 두께가 들어옴), 값의 크기로 바로잡아요.
+ *  책 높이는 보통 100mm 이상, 두께는 70mm 이하이니 "큰 값 = 높이, 작은 값 = 두께"로 봐요.
+ *  값이 하나뿐이면 100 이상은 높이, 100 미만은 두께로 봐요. */
+function fixDims(a, b) {
+  a = +a || 0; b = +b || 0;
+  if (a && b) return { h: Math.max(a, b), t: Math.min(a, b) };
+  const v = a || b;
+  return v >= 100 ? { h: v, t: 0 } : { h: 0, t: v };
+}
+const itemDims = it => fixDims(it.heightMm, it.thicknessMm);
+function dims(b) { const d = fixDims(b.heightMm, b.thicknessMm); return { h: d.h >= 100 && d.h <= 400 ? d.h : 0, t: d.t }; }
 function thickMm(b) {
-  if (b.thicknessMm >= 6 && b.thicknessMm <= 70) return b.thicknessMm;
+  const t = dims(b).t;
+  if (t >= 6 && t <= 70) return t;
   return b.pages ? clamp(b.pages * 0.055 + 3, 8, 55) : 18;
 }
 function geom(b, forceSpine = false) {
   const s = state.scale;
-  const hMm = b.heightMm >= 100 && b.heightMm <= 400 ? b.heightMm : DEFAULT_H_MM * (0.96 + (hash(b.id) % 9) / 100);
+  const hMm = dims(b).h || DEFAULT_H_MM * (0.96 + (hash(b.id) % 9) / 100);
   if (state.shelfMode === 'cover' && !forceSpine) {            // 앞표지 보기: 표지가 정면으로 보이게
     const Hc = Math.round(hMm * s * 0.62);
     return { H: Hc, W: Math.round(Hc * 0.7), mode: b.cover ? 'cover' : 'ctext' };
@@ -1180,7 +1214,7 @@ function geom(b, forceSpine = false) {
   if (img && !(state.badSpine.has(b._vol ? b.id + ':' + b._vol : b.id) && !b.ownSpine)) {
     // 두께는 쪽수(또는 YES24가 준 실제 두께)를 기준으로 정해요. 쪽수 정보가 없으면 사진 비율을 써요.
     const nat = Math.max(13, Math.round(H * (b.spineAspect || 0.09)));
-    const byPages = (b.pages > 0 || (b.thicknessMm >= 6 && b.thicknessMm <= 70)) ? Math.round(thickMm(b) * s) : nat;
+    const byPages = (b.pages > 0 || (dims(b).t >= 6 && dims(b).t <= 70)) ? Math.round(thickMm(b) * s) : nat;
     return { H, W: clamp(byPages, Math.round(nat * 0.5), Math.round(nat * 2.4)), mode: 'img', img };
   }
   return { H, W: Math.max(15, Math.round(thickMm(b) * s)), mode: 'text' };
@@ -1352,7 +1386,7 @@ async function serApply() {
     let en = { spine: '', spineAspect: 0, color: '' };
     try { en = await enrich(it); } catch { /* 책등을 못 가져오면 표지 색으로 꽂아요 */ }
     out.push({ title: it.title, author: it.author || '', goodsNo: it.goodsNo || '', isbn: it.isbn || '', cover: it.cover || '', spine: en.spine, spineAspect: en.spineAspect, color: en.color,
-      heightMm: toNum(it.heightMm) || 0, thicknessMm: toNum(it.thicknessMm) || 0, pages: toNum(it.pages) || 0 });
+      heightMm: itemDims(it).h, thicknessMm: itemDims(it).t, pages: toNum(it.pages) || 0 });
   }
   const cur = state.draft;
   $('#dlg-series').close();
@@ -1367,6 +1401,7 @@ function decoHTML() {
   const ico = d => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const LAMP = '<path d="M6.2 12.4h3.6M6.7 14h2.6M8 2a4.2 4.2 0 0 0-2.4 7.6c.4.4.6.9.6 1.4h3.6c0-.5.2-1 .6-1.4A4.2 4.2 0 0 0 8 2z"/>';
   const FACE = '<rect x="3.5" y="2" width="9" height="12" rx="1.4"/><path d="M6.2 2v12"/>';
+  const SPREAD = '<path d="M2.5 3.5v9M13.5 3.5v9M5.5 8h5M5.5 8l1.6-1.6M5.5 8l1.6 1.6M10.5 8 8.9 6.4M10.5 8l-1.6 1.6"/>';
   const DICE = '<rect x="2" y="2" width="12" height="12" rx="3.2"/><circle cx="5.5" cy="5.5" r=".8" fill="currentColor" stroke="none"/><circle cx="10.5" cy="10.5" r=".8" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r=".8" fill="currentColor" stroke="none"/>';
   const sw = on => `<i class="sw${on ? ' on' : ''}" aria-hidden="true"></i>`;
   const row = (v, icon, label, on) => `<li role="menuitemcheckbox" data-v="${v}" aria-checked="${on}">${ico(icon)}<span class="dt">${label}</span>${sw(on)}</li>`;
@@ -1383,47 +1418,73 @@ function syncDeco() {
 
 /* ════════════════ 책을 누르면 뽑혀 나와 표지를 보여줘요 ════════════════ */
 let pull = null;
+const coverFace = b => { const bg = bgFor(b); return b.cover ? `<img src="${esc(b.cover)}" alt="" referrerpolicy="no-referrer" draggable="false">` : `<div class="po-ct" style="background:${bg};color:${inkFor(bg)}"><b>${esc(b.title)}</b><i>${esc(b.author)}</i></div>`; };
+function journalHTML(d) {
+  return `
+    <div class="sec j-sec"><div class="sec-h"><span class="j-t">감상</span><button type="button" class="j-add" data-d="editreview">${ICON_PEN}${d.review ? '고쳐 쓰기' : '쓰기'}</button></div>
+      ${d.review ? `<button type="button" class="note-t" data-d="editreview">${esc(d.review)}</button>` : ''}</div>
+    <div class="sec j-sec"><div class="sec-h"><span class="j-t">인상 깊은 문장${d.quotes.length ? `<em>${d.quotes.length}</em>` : ''}</span><button type="button" class="j-add" data-d="addq">${ICON_PLUS}추가</button></div>
+      ${d.quotes.map((q, i) => `<button type="button" class="qv q${qTone(d.quotes, i)}" data-qedit="${i}"><span class="qt">${esc(q.text)}</span>${q.chapter || q.page ? `<span class="qm">${[q.chapter && esc(q.chapter), q.page && esc(q.page) + '쪽'].filter(Boolean).join(' · ')}</span>` : ''}</button>`).join('')}</div>`;
+}
+const bwMain = d => `<h2 class="bw-t">${esc(d.title)}</h2><p class="bw-a">${esc(d.author)}</p>${journalHTML(d)}`;
+/** 저장이나 수정으로 화면이 다시 그려질 때, 열려 있는 창의 내용만 새로 채워요(스크롤 위치 유지). */
+function bwRender() {
+  if (!pull) return;
+  const d = state.draft, main = $('.bw-main', pull.layer);
+  if (!d || d.id !== pull.id) { closePull(true); return; }
+  const top = main.scrollTop; main.innerHTML = bwMain(d); main.scrollTop = top;
+}
 function closePull(instant) {
   if (!pull) return false;
   const p = pull; pull = null;
-  const done = () => { p.layer.remove(); const cur = p.sp.isConnected ? p.sp : $(`.spine[data-id="${CSS.escape(p.id)}"]`); if (cur) cur.style.visibility = ''; };
+  const done = () => { p.layer.remove(); const cur = p.sp && (p.sp.isConnected ? p.sp : $(`.spine[data-id="${CSS.escape(p.id)}"]`)); if (cur) cur.style.visibility = ''; };
   if (instant) { done(); return true; }
   p.layer.style.pointerEvents = 'none';
-  p.anim.reverse(); p.anim.onfinish = done;
-  p.bg.animate({ opacity: [1, 0] }, { duration: 380, fill: 'forwards' }); p.cap.animate({ opacity: [1, 0] }, { duration: 160, fill: 'forwards' });
+  $('.bw-card', p.layer).animate({ opacity: [1, 0], scale: [1, 0.97] }, { duration: 220, fill: 'forwards' });
+  p.bg.animate({ opacity: [1, 0] }, { duration: 380, fill: 'forwards' });
+  if (p.anim) { p.anim.reverse(); p.anim.onfinish = done; } else setTimeout(done, 240);
   return true;
 }
+/** 책을 누르면: 책등이 뽑혀 나와 표지를 보여주며 창이 열려요. sp 없이 부르면(패널 버튼) 애니메이션 없이 열어요. */
 function pullOut(sp, r) {
-  if (!sp || sp.classList.contains('flat') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const b0 = bookById(sp.dataset.id); if (!b0) return;
-  const b = sp.dataset.vol ? (expandSeries([b0])[+sp.dataset.vol - 1] || b0) : b0;   // 시리즈면 그 권의 표지
+  const d = state.draft; if (!d) return;
+  if (sp && (sp.classList.contains('flat') || matchMedia('(prefers-reduced-motion: reduce)').matches)) sp = null;
   closePull(true);
-  const w = sp.offsetWidth, h = sp.offsetHeight, isCover = sp.classList.contains('cover') || sp.classList.contains('ctext');
-  const bg = bgFor(b);
-  const face = b.cover ? `<img src="${esc(b.cover)}" alt="" referrerpolicy="no-referrer" draggable="false">` : `<div class="po-ct" style="background:${bg};color:${inkFor(bg)}"><b>${esc(b.title)}</b><i>${esc(b.author)}</i></div>`;
-  const layer = document.createElement('div'); layer.className = 'po-layer';
-  layer.innerHTML = `<div class="po-bg"></div><div class="po"><div class="po-f po-front">${face}</div><div class="po-f po-back"></div></div><div class="po-cap"><b>${esc(b.title)}</b><span>${esc(b.author)}</span></div>`;
-  const sf = sp.cloneNode(true); sf.removeAttribute('data-id'); sf.removeAttribute('title'); sf.className = sf.className.replace(/\b(lean|sel)\b/g, '').trim();
-  sf.style.cssText = sp.style.cssText + ';position:absolute;inset:0;width:100%;height:100%;margin:0;transform:none;animation:none;filter:none;';
-  $('.po-back', layer).appendChild(sf);
+  const b0 = bookById(d.id) || d;
+  const b = sp && sp.dataset.vol ? (expandSeries([b0])[+sp.dataset.vol - 1] || b0) : b0;     // 시리즈면 그 권의 표지
+  const layer = document.createElement('div'); layer.className = 'po-layer bw';
+  layer.innerHTML = `<div class="po-bg"></div><div class="bw-card" role="dialog" aria-label="감상과 인상 깊은 문장"><button type="button" class="bw-x" aria-label="닫기">${ICON_X}</button><div class="bw-cover"></div><div class="bw-main">${bwMain(d)}</div></div>`;
   document.body.appendChild(layer);
-  const lr = layer.getBoundingClientRect(), po = $('.po', layer), bgEl = $('.po-bg', layer), cap = $('.po-cap', layer);
-  const ch = Math.round(Math.min(lr.height * 0.66, 480)), cw = Math.round(ch * 0.68);
-  const tx = Math.round((lr.width - cw) / 2), ty = Math.max(70, Math.round((lr.height - ch) / 2 - 24));
-  const sx = r.left + r.width / 2 - lr.left - w / 2, sy = r.top + r.height / 2 - lr.top - h / 2;
-  const rot0 = isCover ? 'rotateY(180deg)' : 'rotateY(0deg)';
-  const from = { left: sx + 'px', top: sy + 'px', width: w + 'px', height: h + 'px' };
-  const anim = po.animate([
-    { ...from, transform: 'translateZ(0) ' + rot0 },
-    { ...from, transform: 'translateZ(140px) ' + rot0, offset: 0.28 },
-    { left: tx + 'px', top: ty + 'px', width: cw + 'px', height: ch + 'px', transform: 'translateZ(0) rotateY(180deg)' }
-  ], { duration: 850, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' });
+  const lr = layer.getBoundingClientRect(), bgEl = $('.po-bg', layer), card = $('.bw-card', layer), slot = $('.bw-cover', layer), sr = slot.getBoundingClientRect();
+  let anim = null;
+  if (sp && sr.width > 0) {
+    const w = sp.offsetWidth, h = sp.offsetHeight, isCover = sp.classList.contains('cover') || sp.classList.contains('ctext');
+    const po = document.createElement('div'); po.className = 'po';
+    po.innerHTML = `<div class="po-f po-front">${coverFace(b)}</div><div class="po-f po-back"></div>`;
+    const sf = sp.cloneNode(true); sf.removeAttribute('data-id'); sf.removeAttribute('title'); sf.className = sf.className.replace(/\b(lean|sel)\b/g, '').trim();
+    sf.style.cssText = sp.style.cssText + ';position:absolute;inset:0;width:100%;height:100%;margin:0;transform:none;animation:none;filter:none;';
+    $('.po-back', po).appendChild(sf);
+    layer.appendChild(po);
+    const sx = r.left + r.width / 2 - lr.left - w / 2, sy = r.top + r.height / 2 - lr.top - h / 2;
+    const rot0 = isCover ? 'rotateY(180deg)' : 'rotateY(0deg)', from = { left: sx + 'px', top: sy + 'px', width: w + 'px', height: h + 'px' };
+    anim = po.animate([
+      { ...from, transform: 'translateZ(0) ' + rot0 },
+      { ...from, transform: 'translateZ(140px) ' + rot0, offset: 0.28 },
+      { left: (sr.left - lr.left) + 'px', top: (sr.top - lr.top) + 'px', width: sr.width + 'px', height: sr.height + 'px', transform: 'translateZ(0) rotateY(180deg)' }
+    ], { duration: 850, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' });
+    sp.style.visibility = 'hidden';
+  } else {
+    slot.innerHTML = `<div class="bw-static">${coverFace(b)}</div>`;
+    sp = null;
+  }
   bgEl.animate({ opacity: [0, 1] }, { duration: 450, fill: 'forwards' });
-  cap.style.top = (ty + ch + 18) + 'px';
-  cap.animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: 400, delay: 520, fill: 'both' });
-  sp.style.visibility = 'hidden';
-  layer.addEventListener('click', () => closePull());
-  pull = { layer, sp, id: sp.dataset.id, anim, bg: bgEl, cap };
+  card.animate({ opacity: [0, 1], scale: [0.97, 1] }, { duration: 420, delay: anim ? 300 : 0, fill: 'both' });
+  layer.addEventListener('click', e => {
+    const t = e.target.closest('[data-d="editreview"],[data-d="addq"],[data-qedit]');
+    if (t) { if (t.dataset.d === 'editreview') editReview(); else if (t.dataset.d === 'addq') addQuote(); else editQuote(+t.dataset.qedit); return; }
+    if (e.target.closest('.bw-x') || !e.target.closest('.bw-card')) closePull();
+  });
+  pull = { layer, sp, id: d.id, anim, bg: bgEl };
 }
 
 /* ════════════════ 문장 정렬 ════════════════ */
@@ -1474,17 +1535,18 @@ function writeMore() {
   t.value = ''; $('#w-page').value = ''; $('#w-hint').textContent = `${c.n}개 추가했어요 · 이어서 쓰세요`; t.focus();
 }
 // 팝업이 열려 있는 동안 자동 저장이 끝나면 state.draft가 새 객체로 바뀌어요. 그래서 반드시 "쓰는 순간의" state.draft에 넣어요.
+function refreshJournal() { renderDrawer(); bwRender(); }
 function editReview() {
   if (!state.draft) return;
-  openWrite({ title: state.draft.review ? '감상 수정' : '감상 쓰기', text: state.draft.review, onOk: v => { const d = state.draft; if (d && v !== d.review) { d.review = v; setDirty(); } renderDrawer(); } });
+  openWrite({ title: state.draft.review ? '감상 수정' : '감상 쓰기', text: state.draft.review, onOk: v => { const d = state.draft; if (d && v !== d.review) { d.review = v; setDirty(); } refreshJournal(); } });
 }
 function addQuote() {
   if (!state.draft) return;
   const push = (v, pg, ch) => { const d = state.draft; if (!d) return; d.quotes.push({ text: v.replace(/\s+$/, ''), page: pg, chapter: ch }); setDirty(); };
   openWrite({
     title: '인상 깊은 문장 추가', page: '', chapter: '',
-    onMore: (v, pg, ch) => { push(v, pg, ch); renderDrawer(); },
-    onOk: (v, pg, ch) => { if (v.trim()) push(v, pg, ch); renderDrawer(); }
+    onMore: (v, pg, ch) => { push(v, pg, ch); refreshJournal(); },
+    onOk: (v, pg, ch) => { if (v.trim()) push(v, pg, ch); refreshJournal(); }
   });
 }
 function editQuote(i) {
@@ -1494,9 +1556,9 @@ function editQuote(i) {
     onOk: (v, pg, ch) => {
       const d = state.draft, q = d?.quotes[i]; if (!q) return;
       if (!v.trim()) d.quotes.splice(i, 1); else { q.text = v.replace(/\s+$/, ''); q.page = pg; q.chapter = ch; }
-      setDirty(); renderDrawer();
+      setDirty(); refreshJournal();
     },
-    onDelete: () => { const d = state.draft; if (!d) return; d.quotes.splice(i, 1); setDirty(); renderDrawer(); }
+    onDelete: () => { const d = state.draft; if (!d) return; d.quotes.splice(i, 1); setDirty(); refreshJournal(); }
   });
 }
 /* ════════════════ 화면: 상단·도구줄 ════════════════ */
@@ -1595,7 +1657,7 @@ function renderShelf() {
     // 줄에 남는 오른쪽 여백을 책 사이사이에 고르게 나눠요(마지막 줄은 거의 찬 경우에만).
     const nI = r.items.length, left = avail - (r.w - gap);
     let extra = nI > 1 ? left / (nI - 1) : 0;
-    extra = Math.max(0, ri === rows.length - 1 ? (extra < 10 ? extra : 0) : Math.min(extra, 22));
+    extra = !cm ? 0 : Math.max(0, ri === rows.length - 1 ? (extra < 10 ? extra : 0) : Math.min(extra, 22));
     return `<section class="row"><div class="books" style="height:${mh + 40}px;gap:${(gap + extra).toFixed(1)}px">${r.items.map(en => en.pile
       ? `<div class="pile" style="width:${en.W}px;margin-left:${en.ml}px;margin-right:${en.mr}px">${en.pile.map((b, k) => flatHTML(b, en.fgs[k], idx++)).join('')}</div>`
       : spineHTML(en.b, en.g, { lean: leanOk, i: idx++ })).join('')}</div><div class="plank"></div></section>`;
@@ -1776,7 +1838,7 @@ function renderStats() {
 
 /* ════════════════ 전체 그리기 ════════════════ */
 function renderAll() {
-  closePull(true);
+  bwRender();
   document.body.classList.toggle('v-stats', state.view === 'stats'); document.body.classList.toggle('v-quotes', state.view === 'quotes');
   renderTabs(); renderToolbar();
   if (state.view === 'shelf') renderShelf();
@@ -1842,11 +1904,7 @@ function renderDrawer() {
     <div class="sec"><label for="kw-in">키워드</label>
       <div class="kw" id="kw">${kwList(d).map((k, i) => `<span class="c" style="${kwStyle(k)}">${esc(k)}<button type="button" data-kwrm="${i}" aria-label="${esc(k)} 지우기">×</button></span>`).join('')}<input id="kw-in" placeholder="입력 후 Enter"></div></div>
 
-    <div class="sec j-sec"><div class="sec-h"><span class="j-t">감상</span><button type="button" class="j-add" data-d="editreview">${ICON_PEN}${d.review ? '고쳐 쓰기' : '쓰기'}</button></div>
-      ${d.review ? `<button type="button" class="note-t" data-d="editreview">${esc(d.review)}</button>` : ''}</div>
-
-    <div class="sec j-sec"><div class="sec-h"><span class="j-t">인상 깊은 문장${d.quotes.length ? `<em>${d.quotes.length}</em>` : ''}</span><button type="button" class="j-add" data-d="addq">${ICON_PLUS}추가</button></div>
-      ${d.quotes.map((q, i) => `<button type="button" class="qv q${qTone(d.quotes, i)}" data-qedit="${i}"><span class="qt">${esc(q.text)}</span>${q.chapter || q.page ? `<span class="qm">${[q.chapter && esc(q.chapter), q.page && esc(q.page) + '쪽'].filter(Boolean).join(' · ')}</span>` : ''}</button>`).join('')}</div>
+    <div class="sec j-sec"><button type="button" class="jopen" data-d="openjournal"><span class="jo-t">감상 · 인상 깊은 문장</span><span class="jo-s">감상 ${d.review ? '있음' : '없음'} · 문장 ${d.quotes.length}개</span><svg class="jo-c" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5"/></svg></button></div>
 
     <details class="sec look-sec" ${state.lookOpen ? 'open' : ''}><summary><span class="lab">책장에서 보이는 모습</span><span class="ln">${lookNote}</span></summary>
       <div class="look"><div class="pv">${preview}</div>
@@ -1859,7 +1917,7 @@ function renderDrawer() {
       <div class="lean-set"><span class="ls-l">기울기</span><div class="mode-t" role="group" aria-label="기울기">${[['', '자동'], ['L', '왼쪽'], ['R', '오른쪽'], ['U', '세움']].map(([v, l]) => `<button type="button" data-lean-dir="${v}" aria-pressed="${(leanSet(d)?.dir || '') === v}">${l}</button>`).join('')}</div>
         ${['L', 'R'].includes(leanSet(d)?.dir) ? `<span class="ls-r"><input type="range" min="1" max="20" step="1" value="${leanSet(d).deg || Math.round(autoLean(d).deg)}" data-lean-deg aria-label="기울기 각도"><b class="ls-v">${leanSet(d).deg || Math.round(autoLean(d).deg)}°</b></span>` : ''}
         <div class="series-set"><label class="vol"><input type="checkbox" data-ser-on ${seriesOf(d).on ? 'checked' : ''}><span>시리즈 전권을 책장에 꽂기</span></label>${seriesOf(d).on ? (seriesOf(d).items.length ? `<span class="ser-n">${seriesOf(d).items.length}권 연결됨</span><button type="button" class="btn small" data-ser-find>다시 찾기</button>` : '<button type="button" class="btn small" data-ser-find>권 찾기</button>') : ''}</div>
-        <label class="hm"><span class="ls-l">높이</span><input type="number" min="100" max="400" step="1" data-f="heightMm" value="${d.heightMm || ''}" placeholder="자동" aria-label="책 높이(mm)"><span class="ls-u">mm</span></label><span class="hm-warn" ${d.heightMm && !(d.heightMm >= 100 && d.heightMm <= 400) ? '' : 'hidden'}>100~400mm 사이로 넣어야 적용돼요 (보통 책은 180~240mm). 지금 값은 무시되고 자동 높이로 꽂혀요.</span>
+        <label class="hm"><span class="ls-l">높이</span><input type="number" step="1" data-f="heightMm" value="${d.heightMm || ''}" placeholder="자동" aria-label="책 높이(mm)"><span class="ls-u">mm</span></label><span class="hm-warn" ${d.heightMm && !dims(d).h ? '' : 'hidden'}>이 값은 책 높이로 쓸 수 없어서 자동 높이로 꽂혀요. 100~400mm 사이로 넣어주세요.</span><span class="hm-raw">책장에 적용되는 값 — 높이 ${dims(d).h ? dims(d).h + 'mm' : '자동'} · 두께 ${Math.round(thickMm(d))}mm &nbsp;(저장된 값: 높이 ${d.heightMm || '-'}, 두께 ${d.thicknessMm || '-'})</span>
         <p class="ls-n">기울기는 읽는 중인 책에만, 책장 "전체" 보기(책등)에서 적용돼요. 시리즈 높이를 맞추고 싶으면 같은 높이를 입력하세요.</p></div></details>
   </div>
   `;
@@ -1887,7 +1945,7 @@ function closeDrawer(force = false) {
   closeDP();
   if (!force && state.dirty && !confirm('저장하지 않은 변경이 있어요. 닫을까요?')) return false;
   state.selected = null; state.draft = null; state.dirty = false; state.conflict = false; renderSync();
-  applyDrawerLayout(); renderDrawer();
+  closePull(true); applyDrawerLayout(); renderDrawer();
   markSelected(); return true;
 }
 function markSelected() {
@@ -2018,7 +2076,7 @@ function drawerInput(e) {
       if (f === 'endDate' && t.value && d.status !== '완독') d.status = '완독';
       renderDrawer(); setDirty(); return;
     }
-    if (f === 'heightMm') { const w = $('.hm-warn', $('#drawer')); if (w) w.hidden = !d.heightMm || (d.heightMm >= 100 && d.heightMm <= 400); }
+    if (f === 'heightMm') { const w = $('.hm-warn', $('#drawer')); if (w) w.hidden = !d.heightMm || !!dims(d).h; }
     setDirty();
   } else if (t.dataset.serOn !== undefined) {
     const sr = seriesOf(d); setSeries(d, { on: t.checked, items: sr.items }); setDirty(); renderDrawer();
@@ -2069,6 +2127,7 @@ async function drawerClick(e) {
     case 'addq': return addQuote();
     case 'editreview': return editReview();
     case 'unpin': return setPin(false);
+    case 'openjournal': return pullOut(null);
     case 'facing': d.faceOut = !d.faceOut; setDirty(); return renderDrawer();
     case 'uploadspine': return $('#spine-file').click();
     case 'rmspine': return removeOwnSpine();
@@ -2189,7 +2248,7 @@ async function pickItem(item) {
     id: uid(), title: item.title, author: item.author, category: cat.category, keywords: cat.keywords, status,
     startDate: status === '읽는 중' ? today() : '', endDate: status === '완독' ? today() : '',
     pages: item.pages, publisher: item.publisher, pubDate: item.pubDate, isbn: item.isbn, goodsNo: item.goodsNo,
-    cover: item.cover, spine: en.spine, spineAspect: en.spineAspect, color: en.color, heightMm: item.heightMm, thicknessMm: item.thicknessMm
+    cover: item.cover, spine: en.spine, spineAspect: en.spineAspect, color: en.color, heightMm: itemDims(item).h || '', thicknessMm: itemDims(item).t || ''
   });
   await addBook(b); $('#dlg-add').close();
 }
@@ -2212,7 +2271,7 @@ function applyYes24(b, item, en) {
     author: item.author || b.author,
     category: cat.category || b.category,       // 키워드는 YES24에 없으니 내가 쓴 그대로 둬요
     publisher: item.publisher || b.publisher, pubDate: item.pubDate || b.pubDate, pages: toNum(item.pages) || b.pages,
-    heightMm: toNum(item.heightMm) || b.heightMm, thicknessMm: toNum(item.thicknessMm) || b.thicknessMm
+    heightMm: itemDims(item).h || b.heightMm, thicknessMm: itemDims(item).t || b.thicknessMm
   });
   state.badSpine.delete(b.id);
 }
@@ -2598,7 +2657,7 @@ function bind() {
   $('#link-go').onclick = runLinkAll; $('#link-redo').addEventListener('change', refreshLinkHint);
   $('#dlg-link').addEventListener('close', () => { $('#link-go').onclick = runLinkAll; });
 
-  window.addEventListener('resize', debounce(() => { applyDrawerLayout(); if (!state.selected) renderDrawer(); }, 120));
+  window.addEventListener('resize', debounce(() => { closePull(true); applyDrawerLayout(); if (!state.selected) renderDrawer(); }, 120));
 
   // 시리즈의 권 찾기
   $('#ser-search').onclick = serSearch; $('#ser-go').onclick = serApply;
@@ -2611,7 +2670,7 @@ function bind() {
   $('#dlg-write').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); writeOk(); } });
   $('#dlg-write').addEventListener('close', () => { writeCtx = null; });
 
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pull) { e.stopImmediatePropagation(); closePull(); } }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pull && !document.querySelector('dialog[open]')) { e.stopImmediatePropagation(); closePull(); } }, true);
 
   // 드롭다운
   document.addEventListener('click', e => {

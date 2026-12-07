@@ -997,7 +997,7 @@ const LS = { conn: 'readlog.conn', cache: 'readlog.cache', scale: 'readlog.scale
 
 /* 웹앱 주소는 index.html과 같은 폴더의 config.js에서 읽어요. (config.js가 없거나 비어 있으면 화면에서 직접 입력해요)
    접근 암호는 파일에 넣지 마세요. 브라우저마다 한 번씩만 입력해요. */
-const APP_VERSION = '2026-12-06 · v18 높이·두께 자동 보정';
+const APP_VERSION = '2026-12-06 · v19 두께는 쪽수 기준';
 const PRESET_URL = String((window.READLOG_CONFIG && window.READLOG_CONFIG.url) || '').trim();
 const STATUSES = ['읽을 책', '읽는 중', '완독', '중단'];
 const SPINE_MIN_RATIO = 3.5;   // 책등 사진은 세로가 가로의 3.5배 이상으로 길어요 (없을 때 오는 '이미지 준비중' 그림은 이보다 훨씬 뚱뚱해요)
@@ -1196,10 +1196,11 @@ function fixDims(a, b) {
 }
 const itemDims = it => fixDims(it.heightMm, it.thicknessMm);
 function dims(b) { const d = fixDims(b.heightMm, b.thicknessMm); return { h: d.h >= 100 && d.h <= 400 ? d.h : 0, t: d.t }; }
+/** 두께는 쪽수에 비례해서 정해요(400쪽 ≈ 25mm, 700쪽 ≈ 41mm). 쪽수 정보가 없을 때만 서점이 준 두께를 써요. */
 function thickMm(b) {
+  if (b.pages > 0) return clamp(b.pages * 0.055 + 3, 8, 58);
   const t = dims(b).t;
-  if (t >= 6 && t <= 70) return t;
-  return b.pages ? clamp(b.pages * 0.055 + 3, 8, 55) : 18;
+  return t >= 6 && t <= 70 ? t : 18;
 }
 function geom(b, forceSpine = false) {
   const s = state.scale;
@@ -1212,10 +1213,10 @@ function geom(b, forceSpine = false) {
   if ((b.faceOut || (state.readCover && b.status === '읽는 중')) && b.cover) return { H, W: Math.round(H * 0.68), mode: 'cover' };
   const img = spineUrl(b);
   if (img && !(state.badSpine.has(b._vol ? b.id + ':' + b._vol : b.id) && !b.ownSpine)) {
-    // 두께는 쪽수(또는 YES24가 준 실제 두께)를 기준으로 정해요. 쪽수 정보가 없으면 사진 비율을 써요.
+    // 두께는 쪽수를 기준으로 정해요(쪽수가 없으면 서점이 준 두께, 그것도 없으면 사진 비율). 사진이 너무 늘어나지 않게만 제한해요.
     const nat = Math.max(13, Math.round(H * (b.spineAspect || 0.09)));
     const byPages = (b.pages > 0 || (dims(b).t >= 6 && dims(b).t <= 70)) ? Math.round(thickMm(b) * s) : nat;
-    return { H, W: clamp(byPages, Math.round(nat * 0.5), Math.round(nat * 2.4)), mode: 'img', img };
+    return { H, W: clamp(byPages, Math.round(nat * 0.4), Math.round(nat * 3.2)), mode: 'img', img };
   }
   return { H, W: Math.max(15, Math.round(thickMm(b) * s)), mode: 'text' };
 }

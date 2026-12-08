@@ -844,6 +844,26 @@ body.drawer-open .size input{width:84px}
 .bw-x svg{width:13px;height:13px}
 .po{pointer-events:none}
 @media (max-width:820px){.bw-card{grid-template-columns:1fr;padding:26px 22px}.bw-cover{display:none}}
+/* ═════════ 수정 v20: 책장 호버 미리보기 ═════════ */
+.d-hover{padding:6px 30px 40px;animation:fadeup .25s var(--ease)}
+.dh-head{display:flex;gap:20px;align-items:flex-end}
+.dh-cover{position:relative;flex:none;width:124px;height:182px;border-radius:3px 6px 6px 3px;overflow:hidden;box-shadow:0 18px 34px -14px rgba(60,40,25,.5)}
+.dh-cover img{display:block;width:100%;height:100%;object-fit:cover}
+.dh-cover::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.14) 3%,rgba(0,0,0,.06) 6.5%,transparent 15%,transparent 92%,rgba(0,0,0,.1))}
+.dh-cover .po-ct{padding:10% 8% 10% 12%}
+.dh-cover .po-ct b{font-size:14px}
+.dh-cover .po-ct i{font-size:11px}
+.dh-info{min-width:0}
+.dh-t{margin:0;font:700 19px/1.35 var(--serif);color:var(--ink);word-break:keep-all}
+.dh-a{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+.dh-row{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:13px;color:var(--ink2)}
+.rating.mini{width:96px;height:19px}
+.rating.mini .rb,.rating.mini .fg{height:19px}
+.rating.mini .rb{width:96px}
+.rating.mini .rs{width:96px;height:19px}
+.dh-n{font:600 14px var(--serif);color:var(--ink2)}
+.dh-note{margin-top:18px;padding:14px 16px;border-radius:16px;background:#FFF8EC;border:1px solid #FBE8D0;font:400 13.5px/1.8 var(--serif);color:#62544F;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.dh-hint{margin-top:20px;font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -997,7 +1017,7 @@ const LS = { conn: 'readlog.conn', cache: 'readlog.cache', scale: 'readlog.scale
 
 /* 웹앱 주소는 index.html과 같은 폴더의 config.js에서 읽어요. (config.js가 없거나 비어 있으면 화면에서 직접 입력해요)
    접근 암호는 파일에 넣지 마세요. 브라우저마다 한 번씩만 입력해요. */
-const APP_VERSION = '2026-12-06 · v19 두께는 쪽수 기준';
+const APP_VERSION = '2026-12-06 · v20 호버 미리보기';
 const PRESET_URL = String((window.READLOG_CONFIG && window.READLOG_CONFIG.url) || '').trim();
 const STATUSES = ['읽을 책', '읽는 중', '완독', '중단'];
 const SPINE_MIN_RATIO = 3.5;   // 책등 사진은 세로가 가로의 3.5배 이상으로 길어요 (없을 때 오는 '이미지 준비중' 그림은 이보다 훨씬 뚱뚱해요)
@@ -1416,6 +1436,27 @@ function syncDeco() {
     if (on !== null) { li.setAttribute('aria-checked', String(on)); li.querySelector('.sw')?.classList.toggle('on', on); }
   });
 }
+
+/* ════════════════ 책장에서 마우스를 올리면 패널에 책 정보 미리보기 ════════════════ */
+let hoverId = null, hoverT = null;
+function previewHTML(b) {
+  const st = { '읽을 책': '', '읽는 중': 's1', '완독': 's2', '중단': 's3' }[b.status], dd = daysOf(b), kws = kwList(b);
+  const dates = b.startDate || b.endDate ? `${esc(b.startDate || '')} ~ ${esc(b.endDate || '')}` : '';
+  return `<div class="d-top"><span class="sp"></span></div><div class="d-hover">
+    <div class="dh-head"><div class="dh-cover">${coverFace(b)}</div><div class="dh-info"><h3 class="dh-t">${esc(b.title)}</h3><p class="dh-a">${esc(b.author)}${b.publisher ? ' · ' + esc(b.publisher) : ''}</p></div></div>
+    <div class="dh-row"><span class="pill ${st}">${esc(b.status)}</span>${b.rating ? `<span class="rating mini"><span class="rb">${STAR_SVG}</span><span class="fg" style="width:${b.rating / 5 * 100}%">${STAR_SVG_FG}</span></span><span class="dh-n">${b.rating.toFixed(1)}</span>` : ''}</div>
+    ${dates ? `<div class="dh-row">${dates}${dd != null ? ` · ${dd}일` : ''}</div>` : ''}
+    ${kws.length ? `<div class="dh-row">${kws.map(k => `<span class="tag" style="${kwStyle(k)}">${esc(k)}</span>`).join('')}</div>` : ''}
+    ${b.review ? `<div class="dh-note">${esc(b.review)}</div>` : ''}
+    <div class="dh-hint">${b.quotes.length ? `인상 깊은 문장 ${b.quotes.length}개 · ` : ''}눌러서 자세히 보기</div></div>`;
+}
+/** 책을 고르지 않았고 창도 안 열려 있을 때만, 마우스를 올린 책의 정보를 패널에 보여줘요(읽기만 가능). */
+function showHover(id) {
+  if (state.selected || pull || !state.pin || !wideOK() || state.view !== 'shelf') return;
+  const b = bookById(id); if (!b) return;
+  hoverId = id; $('#drawer').innerHTML = previewHTML(b);
+}
+function clearHover() { if (hoverId == null) return; hoverId = null; if (!state.selected && !pull) renderDrawer(); }
 
 /* ════════════════ 책을 누르면 뽑혀 나와 표지를 보여줘요 ════════════════ */
 let pull = null;
@@ -2659,6 +2700,15 @@ function bind() {
   $('#dlg-link').addEventListener('close', () => { $('#link-go').onclick = runLinkAll; });
 
   window.addEventListener('resize', debounce(() => { closePull(true); applyDrawerLayout(); if (!state.selected) renderDrawer(); }, 120));
+
+  // 책장에서 마우스를 올리면 패널에 미리보기
+  const hv = $('#view');
+  hv.addEventListener('mouseover', e => {
+    const sp = e.target.closest('.spine'); clearTimeout(hoverT);
+    if (sp) hoverT = setTimeout(() => showHover(sp.dataset.id), 70);
+    else if (hoverId != null) hoverT = setTimeout(clearHover, 180);
+  });
+  hv.addEventListener('mouseleave', () => { clearTimeout(hoverT); if (hoverId != null) hoverT = setTimeout(clearHover, 180); });
 
   // 시리즈의 권 찾기
   $('#ser-search').onclick = serSearch; $('#ser-go').onclick = serApply;

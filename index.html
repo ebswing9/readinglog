@@ -865,6 +865,10 @@ body.drawer-open .size input{width:84px}
 .dh-note{margin-top:18px;padding:14px 16px;border-radius:16px;background:#FFF8EC;border:1px solid #FBE8D0;font:400 13.5px/1.8 var(--serif);color:#62544F;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
 .dh-hint{margin-top:20px;font-size:12px;color:var(--muted)}
 .dh-tag{font-size:12px;color:var(--muted);padding-right:6px}
+.hv-card{position:fixed;z-index:45;width:340px;background:#FFFBF7;border-radius:22px;box-shadow:0 24px 60px -16px rgba(60,40,25,.45),0 0 0 1px rgba(230,215,195,.7);pointer-events:none;animation:fadeup .2s var(--ease)}
+.hv-card .d-hover{padding:20px 22px 18px;animation:none}
+.hv-card .dh-cover{width:92px;height:135px}
+.hv-card .dh-t{font-size:16px}
 </style>
 </head>
 <body>
@@ -1018,7 +1022,7 @@ const LS = { conn: 'readlog.conn', cache: 'readlog.cache', scale: 'readlog.scale
 
 /* 웹앱 주소는 index.html과 같은 폴더의 config.js에서 읽어요. (config.js가 없거나 비어 있으면 화면에서 직접 입력해요)
    접근 암호는 파일에 넣지 마세요. 브라우저마다 한 번씩만 입력해요. */
-const APP_VERSION = '2026-12-06 · v21 호버 미리보기(선택 후에도)';
+const APP_VERSION = '2026-12-06 · v25 호버는 항상(고정 꺼도)';
 const PRESET_URL = String((window.READLOG_CONFIG && window.READLOG_CONFIG.url) || '').trim();
 const STATUSES = ['읽을 책', '읽는 중', '완독', '중단'];
 const SPINE_MIN_RATIO = 3.5;   // 책등 사진은 세로가 가로의 3.5배 이상으로 길어요 (없을 때 오는 '이미지 준비중' 그림은 이보다 훨씬 뚱뚱해요)
@@ -1440,10 +1444,10 @@ function syncDeco() {
 
 /* ════════════════ 책장에서 마우스를 올리면 패널에 책 정보 미리보기 ════════════════ */
 let hoverId = null, hoverT = null;
-function previewHTML(b, fromSel) {
+function previewHTML(b, fromSel, bare) {
   const st = { '읽을 책': '', '읽는 중': 's1', '완독': 's2', '중단': 's3' }[b.status], dd = daysOf(b), kws = kwList(b);
   const dates = b.startDate || b.endDate ? `${esc(b.startDate || '')} ~ ${esc(b.endDate || '')}` : '';
-  return `<div class="d-top"><span class="sp"></span>${fromSel ? '<span class="dh-tag">미리보기 · 마우스를 책장 밖으로 옮기면 선택한 책으로 돌아가요</span>' : ''}</div><div class="d-hover">
+  return `${bare ? '' : `<div class="d-top"><span class="sp"></span>${fromSel ? '<span class="dh-tag">미리보기 · 마우스를 책장 밖으로 옮기면 선택한 책으로 돌아가요</span>' : ''}</div>`}<div class="d-hover">
     <div class="dh-head"><div class="dh-cover">${coverFace(b)}</div><div class="dh-info"><h3 class="dh-t">${esc(b.title)}</h3><p class="dh-a">${esc(b.author)}${b.publisher ? ' · ' + esc(b.publisher) : ''}</p></div></div>
     <div class="dh-row"><span class="pill ${st}">${esc(b.status)}</span>${b.rating ? `<span class="rating mini"><span class="rb">${STAR_SVG}</span><span class="fg" style="width:${b.rating / 5 * 100}%">${STAR_SVG_FG}</span></span><span class="dh-n">${b.rating.toFixed(1)}</span>` : ''}</div>
     ${dates ? `<div class="dh-row">${dates}${dd != null ? ` · ${dd}일` : ''}</div>` : ''}
@@ -1451,18 +1455,30 @@ function previewHTML(b, fromSel) {
     ${b.review ? `<div class="dh-note">${esc(b.review)}</div>` : ''}
     <div class="dh-hint">${b.quotes.length ? `인상 깊은 문장 ${b.quotes.length}개 · ` : ''}눌러서 자세히 보기</div></div>`;
 }
-/** 창이 안 열려 있을 때, 마우스를 올린 책의 정보를 패널에 보여줘요(읽기만 가능).
- *  이미 고른 책이 있어도 미리보기를 보여주고, 마우스가 책장을 벗어나면 그 책의 편집 화면으로 돌아와요.
- *  패널의 입력칸에 글을 쓰는 중이거나 이미 고른 책 위에 있을 때는 건드리지 않아요. */
-function showHover(id) {
-  if (pull || !state.pin || !wideOK() || state.view !== 'shelf') return;
+/** 마우스를 올린 책의 정보를 보여줘요(읽기만 가능). 패널 고정 여부와 상관없이 항상 동작해요.
+ *  · 패널이 레이아웃에 열려 있으면(고정이거나, 책을 골라둔 상태) 패널에 보여주고, 책장 밖으로 나가면 원래 화면으로 돌아와요.
+ *  · 패널이 없으면(고정 꺼짐, 좁은 창) 책 바로 옆에 작은 카드로 보여줘요.
+ *  패널의 입력칸에 글을 쓰는 중이거나, 이미 고른 책 위, 감상·문장 창이 열려 있을 때는 건드리지 않아요. */
+function hideFloat() { $('.hv-card')?.remove(); }
+function showFloat(sp, b) {
+  hideFloat(); if (!sp) return;
+  const el = document.createElement('div'); el.className = 'hv-card'; el.innerHTML = previewHTML(b, false, true);
+  document.body.appendChild(el);
+  const r = sp.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+  let x = r.right + 16; if (x + w > innerWidth - 12) x = Math.max(12, r.left - w - 16);
+  el.style.left = x + 'px'; el.style.top = clamp(r.top, 72, Math.max(72, innerHeight - h - 12)) + 'px';
+}
+function showHover(id, sp) {
+  if (pull || state.view !== 'shelf') return;
   if (id === state.selected) { clearHover(); return; }
   const ae = document.activeElement;
   if (ae && $('#drawer').contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
   const b = bookById(id); if (!b) return;
-  hoverId = id; $('#drawer').innerHTML = previewHTML(b, !!state.selected);
+  hoverId = id;
+  if (document.body.classList.contains('drawer-open') && wideOK()) { hideFloat(); $('#drawer').innerHTML = previewHTML(b, !!state.selected); }
+  else showFloat(sp, b);
 }
-function clearHover() { if (hoverId == null) return; hoverId = null; if (!pull) renderDrawer(); }
+function clearHover() { hideFloat(); if (hoverId == null) return; hoverId = null; if (!pull) renderDrawer(); }
 
 /* ════════════════ 책을 누르면 뽑혀 나와 표지를 보여줘요 ════════════════ */
 let pull = null;
@@ -1495,6 +1511,7 @@ function closePull(instant) {
 }
 /** 책을 누르면: 책등이 뽑혀 나와 표지를 보여주며 창이 열려요. sp 없이 부르면(패널 버튼) 애니메이션 없이 열어요. */
 function pullOut(sp, r) {
+  hideFloat();
   const d = state.draft; if (!d) return;
   if (sp && (sp.classList.contains('flat') || matchMedia('(prefers-reduced-motion: reduce)').matches)) sp = null;
   closePull(true);
@@ -1978,7 +1995,11 @@ function applyDrawerLayout() {
   document.body.classList.toggle('drawer-open', open);
   $('#drawer').setAttribute('aria-hidden', String(!open));
 }
-function updatePinMenu() { const m = $('#m-pin'); if (m) m.textContent = '책 정보 패널 고정: ' + (state.pin ? '켜짐' : '꺼짐'); }
+function updatePinMenu() {
+  const m = $('#m-pin'); if (m) m.textContent = '책 정보 패널 고정: ' + (state.pin ? '켜짐' : '꺼짐');
+  const v = $('#m-ver');       // 메뉴 맨 아래: 버전과, 패널 고정·호버에 영향을 주는 값들
+  if (v) v.innerHTML = `버전 ${APP_VERSION}<br>화면 너비 ${innerWidth}px · 패널 ${state.pin ? '고정' : '숨김'}${innerWidth < 1100 ? '<br><b>너비 1100px 미만이라 패널 고정·호버가 꺼져요</b>' : ''}`;
+}
 function setPin(v) { state.pin = v; store.set('readlog.pin', v); applyDrawerLayout(); if (!state.selected) renderDrawer(); updatePinMenu(); toast(v ? '책 정보 패널을 고정했어요' : '책 정보 패널을 숨겼어요. 책을 누르면 열려요.'); }
 function openBook(id) {
   const b = bookById(id); if (!b) return;
@@ -2705,13 +2726,15 @@ function bind() {
   $('#link-go').onclick = runLinkAll; $('#link-redo').addEventListener('change', refreshLinkHint);
   $('#dlg-link').addEventListener('close', () => { $('#link-go').onclick = runLinkAll; });
 
-  window.addEventListener('resize', debounce(() => { closePull(true); applyDrawerLayout(); if (!state.selected) renderDrawer(); }, 120));
+  window.addEventListener('resize', debounce(() => { closePull(true); applyDrawerLayout(); if (!state.selected) renderDrawer(); updatePinMenu(); }, 120));
+
+  window.addEventListener('scroll', hideFloat, { passive: true });
 
   // 책장에서 마우스를 올리면 패널에 미리보기
   const hv = $('#view');
   hv.addEventListener('mouseover', e => {
     const sp = e.target.closest('.spine'); clearTimeout(hoverT);
-    if (sp) hoverT = setTimeout(() => showHover(sp.dataset.id), 70);
+    if (sp) hoverT = setTimeout(() => showHover(sp.dataset.id, sp), 70);
     else if (hoverId != null) hoverT = setTimeout(clearHover, 180);
   });
   hv.addEventListener('mouseleave', () => { clearTimeout(hoverT); if (hoverId != null) hoverT = setTimeout(clearHover, 180); });
@@ -2756,7 +2779,7 @@ async function setGoal() {
 /* ════════════════ 시작 ════════════════ */
 (function init() {
   bind();
-  { const v = $('#m-ver'); if (v) v.textContent = '버전 ' + APP_VERSION; console.info('독서기록', APP_VERSION); }
+  console.info('독서기록', APP_VERSION);
   document.body.classList.add('pin-boot'); applyDrawerLayout(); renderDrawer(); updatePinMenu();
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('pin-boot')));
   if (!state.conn && new URLSearchParams(location.search).has('demo')) { state.conn = { demo: true }; store.set(LS.conn, state.conn); }
